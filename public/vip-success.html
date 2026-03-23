@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Verified — D.E.T Fx VIP Access</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/favicon.ico" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loader">
+    <div class="loader-ring"></div>
+    <span class="loader-text">Verifying your payment...</span>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar scrolled" id="navbar">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">D.E.T <span>Fx</span></a>
+  </div>
+</nav>
+
+<main class="success-page page-enter">
+  <div id="verifyingState" style="text-align:center;">
+    <div class="loader-ring" style="margin: 0 auto 16px;"></div>
+    <p style="color: var(--text-secondary);">Verifying your transaction...</p>
+  </div>
+
+  <div id="successState" style="display:none; width:100%; display:none; justify-content:center;">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <h1 class="success-title">Payment Verified!</h1>
+      <p class="success-sub">Welcome to D.E.T Fx VIP. Your access is now active.</p>
+
+      <div class="success-details">
+        <div class="detail-row">
+          <span class="detail-label">Status</span>
+          <span class="detail-value gold">✓ Confirmed</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Plan</span>
+          <span class="detail-value" id="detail-plan">—</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Amount Paid</span>
+          <span class="detail-value" id="detail-amount">—</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Reference</span>
+          <span class="detail-value" id="detail-ref" style="font-size:12px; word-break:break-all;">—</span>
+        </div>
+      </div>
+
+      <div class="success-buttons">
+        <a id="vipGroupBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary">
+          Join VIP WhatsApp Group
+        </a>
+        <a id="receiptBtn" href="#" target="_blank" rel="noopener" class="btn btn-outline">
+          Send Receipt to Wealth Fx
+        </a>
+        <a href="index.html" class="btn btn-outline" style="color: var(--text-muted); border-color: var(--border);">
+          Return to Homepage
+        </a>
+      </div>
+
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 20px; line-height: 1.7;">
+        Please send your payment reference to Wealth Fx on WhatsApp to confirm your membership. This helps us keep records and verify your account manually if needed.
+      </p>
+    </div>
+  </div>
+
+  <div id="errorState" style="display:none; width:100%; justify-content:center;">
+    <div class="success-card">
+      <div class="success-icon cancel-icon">✗</div>
+      <h1 class="success-title cancel-title">Verification Failed</h1>
+      <p class="success-sub" id="errorMessage">We could not verify your payment. Please contact Wealth Fx on WhatsApp for assistance.</p>
+      <div class="success-buttons">
+        <a href="https://wa.me/2347030626048" target="_blank" rel="noopener" class="btn btn-primary">
+          Contact Wealth Fx on WhatsApp
+        </a>
+        <a href="index.html" class="btn btn-outline">
+          Return to Homepage
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+<script>
+(async function verifyPayment() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get('reference') || params.get('trxref');
+
+  const verifyingEl = document.getElementById('verifyingState');
+  const successEl = document.getElementById('successState');
+  const errorEl = document.getElementById('errorState');
+  const errorMsg = document.getElementById('errorMessage');
+
+  if (!reference) {
+    verifyingEl.style.display = 'none';
+    errorEl.style.display = 'flex';
+    errorMsg.textContent = 'No payment reference found. Please contact Wealth Fx for assistance.';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${DET_CONFIG.apiBase}/payment/verify/${reference}`);
+    const data = await res.json();
+
+    verifyingEl.style.display = 'none';
+
+    if (data.success && data.verified) {
+      // Populate details
+      const plan = data.plan ? (data.plan.charAt(0).toUpperCase() + data.plan.slice(1) + ' Plan') : '—';
+      const amount = data.amount ? `$${data.amount} USD` : '—';
+
+      document.getElementById('detail-plan').textContent = plan;
+      document.getElementById('detail-amount').textContent = amount;
+      document.getElementById('detail-ref').textContent = reference;
+
+      // VIP group button
+      document.getElementById('vipGroupBtn').href = DET_CONFIG.whatsapp.vipGroup;
+
+      // Receipt button
+      const receiptMsg = DET_CONFIG.whatsapp.receiptMessage + encodeURIComponent(reference);
+      document.getElementById('receiptBtn').href = `${DET_CONFIG.whatsapp.vipContact}?text=${receiptMsg}`;
+
+      successEl.style.display = 'flex';
+    } else {
+      errorEl.style.display = 'flex';
+      errorMsg.textContent = data.message || 'Payment verification failed. Please contact Wealth Fx on WhatsApp.';
+    }
+  } catch (err) {
+    verifyingEl.style.display = 'none';
+    errorEl.style.display = 'flex';
+    errorMsg.textContent = 'Unable to connect to the server. Please contact Wealth Fx on WhatsApp with your payment reference.';
+    console.error('Verification error:', err);
+  }
+})();
+</script>
+
+</body>
+</html>

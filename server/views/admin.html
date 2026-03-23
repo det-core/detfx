@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — D.E.T Fx</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0a0a;
+      --bg-secondary: #111111;
+      --bg-card: rgba(255,255,255,0.03);
+      --gold: #d4af37;
+      --gold-bright: #f5d76e;
+      --gold-glow: rgba(212,175,55,0.4);
+      --gold-subtle: rgba(212,175,55,0.08);
+      --gold-border: rgba(212,175,55,0.18);
+      --text-primary: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-muted: #666666;
+      --border: rgba(255,255,255,0.06);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --transition: 0.3s ease;
+      --font-display: 'Cinzel', serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card { background: var(--bg-card); border: 1px solid var(--gold-border); border-radius: var(--radius-lg); padding: 48px 40px; width: 100%; max-width: 400px; position: relative; overflow: hidden; }
+    .login-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    .login-logo { font-family: var(--font-display); font-size: 24px; color: var(--gold); text-align: center; margin-bottom: 8px; }
+    .login-sub { text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 36px; }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .form-input { width: 100%; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 16px; color: var(--text-primary); font-family: var(--font-body); font-size: 15px; transition: var(--transition); }
+    .form-input:focus { outline: none; border-color: var(--gold-border); box-shadow: 0 0 0 3px rgba(212,175,55,0.08); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 28px; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all var(--transition); width: 100%; }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), #b8941f); color: #0a0a0a; margin-top: 8px; }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--gold); border: 1.5px solid var(--gold-border); }
+    .btn-outline:hover { background: var(--gold-subtle); }
+    .btn-sm { padding: 8px 18px; font-size: 13px; width: auto; }
+    .form-error { font-size: 13px; color: #ff6060; margin-top: 14px; text-align: center; display: none; }
+    .form-error.show { display: block; }
+
+    /* Dashboard */
+    .dashboard { display: none; min-height: 100vh; padding: 32px; }
+    .dashboard.show { display: block; }
+    .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--gold-border); flex-wrap: wrap; gap: 16px; }
+    .dash-title { font-family: var(--font-display); font-size: 22px; color: var(--gold); }
+    .dash-title span { color: var(--text-secondary); font-size: 14px; font-family: var(--font-body); font-weight: 400; margin-left: 12px; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; }
+    .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .stat-value { font-family: var(--font-display); font-size: 26px; color: var(--gold); }
+
+    /* Filters */
+    .filters { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-input { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 14px; color: var(--text-primary); font-family: var(--font-body); font-size: 14px; min-width: 200px; transition: var(--transition); }
+    .filter-input:focus { outline: none; border-color: var(--gold-border); }
+    select.filter-input { cursor: pointer; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 14px; }
+    th { background: var(--bg-secondary); padding: 14px 18px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--gold-border); white-space: nowrap; }
+    td { padding: 14px 18px; color: var(--text-secondary); border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(212,175,55,0.03); }
+    .empty-row td { text-align: center; color: var(--text-muted); padding: 40px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+    .badge-paid { background: rgba(52,199,89,0.12); color: #34c759; border: 1px solid rgba(52,199,89,0.3); }
+    .badge-pending { background: var(--gold-subtle); color: var(--gold); border: 1px solid var(--gold-border); }
+    .badge-failed { background: rgba(255,80,80,0.12); color: #ff6060; border: 1px solid rgba(255,80,80,0.25); }
+    .ref-text { font-family: monospace; font-size: 12px; color: var(--text-muted); }
+    .plan-chip { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 100px; padding: 2px 10px; font-size: 12px; color: var(--text-secondary); }
+    .loading-text { text-align: center; color: var(--text-muted); padding: 40px; }
+
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard { padding: 20px; }
+      .filters { flex-direction: column; }
+      .filter-input { min-width: unset; width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN PANEL -->
+<div class="login-wrap" id="loginPanel">
+  <div class="login-card">
+    <div class="login-logo">D.E.T Fx</div>
+    <div class="login-sub">Admin Access</div>
+    <div class="form-group">
+      <label class="form-label" for="adminUser">Username</label>
+      <input class="form-input" type="text" id="adminUser" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="adminPass">Password</label>
+      <input class="form-input" type="password" id="adminPass" autocomplete="current-password" />
+    </div>
+    <p class="form-error" id="loginError">Invalid credentials. Please try again.</p>
+    <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">D.E.T Fx Admin <span>Transaction Manager</span></div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="doLogout()">Logout</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card"><div class="stat-label">Total Transactions</div><div class="stat-value" id="statTotal">—</div></div>
+    <div class="stat-card"><div class="stat-label">Paid</div><div class="stat-value" id="statPaid" style="color:#34c759;">—</div></div>
+    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" id="statPending">—</div></div>
+    <div class="stat-card"><div class="stat-label">Revenue (USD)</div><div class="stat-value" id="statRevenue">—</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <input class="filter-input" type="text" id="searchInput" placeholder="Search by reference, email or name..." oninput="applyFilters()" />
+    <select class="filter-input" id="statusFilter" onchange="applyFilters()">
+      <option value="all">All Statuses</option>
+      <option value="paid">Paid</option>
+      <option value="pending">Pending</option>
+      <option value="failed">Failed</option>
+    </select>
+    <select class="filter-input" id="planFilter" onchange="applyFilters()">
+      <option value="all">All Plans</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+      <option value="yearly">Yearly</option>
+    </select>
+    <button class="btn btn-outline btn-sm" onclick="loadTransactions()">Refresh</button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Reference</th>
+          <th>Name / Email</th>
+          <th>Plan</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Verified At</th>
+        </tr>
+      </thead>
+      <tbody id="txnTable">
+        <tr class="loading-text"><td colspan="8">Loading transactions...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  let allTransactions = [];
+
+  // --- Login ---
+  async function doLogin() {
+    const username = document.getElementById('adminUser').value.trim();
+    const password = document.getElementById('adminPass').value.trim();
+    const errEl = document.getElementById('loginError');
+    const btn = document.getElementById('loginBtn');
+
+    if (!username || !password) {
+      errEl.classList.add('show');
+      errEl.textContent = 'Please enter username and password.';
+      return;
+    }
+
+    btn.textContent = 'Signing in...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        document.getElementById('loginPanel').style.display = 'none';
+        document.getElementById('dashboard').classList.add('show');
+        loadTransactions();
+      } else {
+        errEl.classList.add('show');
+        errEl.textContent = data.message || 'Invalid credentials.';
+      }
+    } catch (err) {
+      errEl.classList.add('show');
+      errEl.textContent = 'Server error. Please try again.';
+    } finally {
+      btn.textContent = 'Sign In';
+      btn.disabled = false;
+    }
+  }
+
+  // Enter key triggers login
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('loginPanel').style.display !== 'none') {
+      doLogin();
+    }
+  });
+
+  // --- Logout ---
+  async function doLogout() {
+    await fetch('/admin/logout', { method: 'POST', credentials: 'include' });
+    window.location.reload();
+  }
+
+  // --- Load Transactions ---
+  async function loadTransactions() {
+    const tbody = document.getElementById('txnTable');
+    tbody.innerHTML = '<tr><td colspan="8" class="loading-text">Loading...</td></tr>';
+
+    try {
+      const res = await fetch('/admin/api/transactions', {
+        credentials: 'include',
+      });
+
+      if (res.status === 401) {
+        document.getElementById('dashboard').classList.remove('show');
+        document.getElementById('loginPanel').style.display = 'flex';
+        return;
+      }
+
+      const data = await res.json();
+
+      if (data.success) {
+        allTransactions = data.transactions;
+        updateStats(data.stats);
+        renderTable(allTransactions);
+      }
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="8" class="loading-text">Error loading data.</td></tr>';
+    }
+  }
+
+  // --- Update stats ---
+  function updateStats(stats) {
+    document.getElementById('statTotal').textContent = stats.total;
+    document.getElementById('statPaid').textContent = stats.paid;
+    document.getElementById('statPending').textContent = stats.pending;
+    document.getElementById('statRevenue').textContent = '$' + stats.totalRevenue.toLocaleString();
+  }
+
+  // --- Render Table ---
+  function renderTable(transactions) {
+    const tbody = document.getElementById('txnTable');
+
+    if (!transactions.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No transactions found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = transactions.map((t, i) => {
+      const statusClass = t.status === 'paid' ? 'badge-paid' : t.status === 'pending' ? 'badge-pending' : 'badge-failed';
+      const date = new Date(t.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const verifiedAt = t.verifiedAt
+        ? new Date(t.verifiedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+        : '—';
+
+      return `
+        <tr>
+          <td style="color: var(--text-muted);">${i + 1}</td>
+          <td><span class="ref-text">${t.reference || '—'}</span></td>
+          <td>
+            <div style="font-size:14px; color: var(--text-primary);">${escHtml(t.name || '—')}</div>
+            <div style="font-size:12px; color: var(--text-muted);">${escHtml(t.email || '—')}</div>
+          </td>
+          <td><span class="plan-chip">${capitalize(t.plan || '—')}</span></td>
+          <td style="color: var(--gold);">$${t.amount || 0}</td>
+          <td><span class="badge ${statusClass}">${capitalize(t.status)}</span></td>
+          <td style="color: var(--text-muted);">${date}</td>
+          <td style="color: var(--text-muted);">${verifiedAt}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // --- Apply filters locally ---
+  function applyFilters() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const status = document.getElementById('statusFilter').value;
+    const plan = document.getElementById('planFilter').value;
+
+    let filtered = allTransactions.filter(t => {
+      const matchSearch = !search ||
+        (t.reference || '').toLowerCase().includes(search) ||
+        (t.email || '').toLowerCase().includes(search) ||
+        (t.name || '').toLowerCase().includes(search);
+      const matchStatus = status === 'all' || t.status === status;
+      const matchPlan = plan === 'all' || t.plan === plan;
+      return matchSearch && matchStatus && matchPlan;
+    });
+
+    renderTable(filtered);
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function capitalize(str) {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+</script>
+</body>
+</html>
